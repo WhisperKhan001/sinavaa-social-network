@@ -1,0 +1,390 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .detail-wrapper {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        margin-top: 140px;
+        perspective: 1000px;
+    }
+
+    /* --- کارت اصلی --- */
+    .master-post-card {
+        position: relative;
+        background: rgba(18, 18, 30, 0.8);
+        border-radius: 40px;
+        padding: 0;
+        overflow: hidden;
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .master-post-card::before {
+        content: '';
+        position: absolute;
+        inset: -2px;
+        border-radius: 42px;
+        padding: 2px;
+        background: conic-gradient(from 0deg, transparent, var(--primary), var(--secondary), var(--accent), transparent);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        animation: spinBorder 6s linear infinite;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    @keyframes spinBorder { 100% { transform: rotate(360deg); } }
+
+    /* --- بنر --- */
+    .post-banner {
+        height: 180px;
+        background: radial-gradient(circle at 50% 0%, #2a0a4a, #050509);
+        position: relative;
+        overflow: hidden;
+    }
+    .banner-nebula {
+        position: absolute; top: -50%; left: 0; right: 0; height: 200%;
+        background: radial-gradient(circle, rgba(127, 0, 255, 0.3) 0%, transparent 70%);
+        animation: pulseNebula 8s infinite alternate;
+    }
+    .banner-wave { position: absolute; bottom: 0; left: 0; width: 100%; line-height: 0; }
+    @keyframes pulseNebula { 0% { opacity: 0.5; transform: scale(1); } 100% { opacity: 0.8; transform: scale(1.1); } }
+
+    .post-body-content { padding: 0 50px 50px; position: relative; z-index: 2; }
+
+    .author-header {
+        display: flex;
+        align-items: flex-end;
+        margin-top: -60px;
+        margin-bottom: 30px;
+        padding-left: 20px;
+        position: relative;
+    }
+
+    .avatar-orbit {
+        position: relative; width: 120px; height: 120px;
+        display: flex; justify-content: center; align-items: center; flex-shrink: 0;
+    }
+    .orbit-ring { position: absolute; border-radius: 50%; border: 1px dashed rgba(255,255,255,0.3); animation: spin 10s linear infinite; }
+    .orbit-ring.outer { width: 100%; height: 100%; border-color: var(--accent); }
+    .orbit-ring.inner { width: 80%; height: 80%; border-color: var(--primary); animation-direction: reverse; animation-duration: 7s; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    .avatar-img {
+        width: 100px; height: 100px; border-radius: 50%;
+        background: #0b0c15; border: 3px solid rgba(255,255,255,0.1);
+        display: flex; justify-content: center; align-items: center;
+        font-size: 2.5rem; color: #fff; z-index: 2;
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+
+    .author-meta {
+        margin-left: 20px;
+        padding-bottom: 15px;
+        margin-right: 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .author-name {
+        font-family: 'Lalezar'; font-size: 2.2rem; color: #fff;
+        text-shadow: 0 0 15px rgba(127,0,255,0.5);
+        text-decoration: none; display: block; line-height: 1; margin-bottom: 5px;
+    }
+    .post-timestamp { color: rgba(255,255,255,0.6); font-size: 0.9rem; margin-bottom: 10px; }
+
+
+    /* --- استایل دکمه‌های فالو --- */
+
+    /* 1. حالت عادی (برای فالو کردن) - بنفش */
+    .btn-follow {
+        background: linear-gradient(135deg, var(--primary), #a200ff);
+        color: #fff; border: none; padding: 6px 20px;
+        border-radius: 50px; font-weight: 700; font-family: 'Vazirmatn';
+        box-shadow: 0 5px 15px rgba(127, 0, 255, 0.4);
+        transition: 0.3s; text-decoration: none;
+        display: inline-flex; align-items: center; gap: 8px;
+        font-size: 0.85rem;
+    }
+    .btn-follow:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(127, 0, 255, 0.6); color: #fff; }
+
+    /* 2. حالت فالو شده (برای آنفالو کردن) - طوسی */
+    .btn-follow.followed {
+        background: #3a3a4a !important;   /* طوسی تیره */
+        color: #b0b0b0 !important;        /* متن خاکستری */
+        box-shadow: none !important;      /* حذف سایه */
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* افکت هاور روی دکمه طوسی (قرمز شدن برای هشدار آنفالو) */
+    .btn-follow.followed:hover {
+        background: rgba(255, 68, 68, 0.15) !important;
+        color: #ff6b6b !important;
+        border-color: #ff4444;
+        transform: none;
+    }
+    /* -------------------------- */
+
+
+    .top-actions { position: absolute; top: 20px; right: 20px; display: flex; gap: 10px; }
+    .btn-glass-icon {
+        width: 40px; height: 40px; border-radius: 12px;
+        background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.1);
+        color: #fff; display: flex; justify-content: center; align-items: center;
+        text-decoration: none; transition: 0.3s; backdrop-filter: blur(5px);
+    }
+    .btn-glass-icon:hover { background: var(--accent); color: #000; transform: rotate(10deg); }
+    .btn-glass-icon.delete:hover { background: #ff4444; color: #fff; transform: rotate(-10deg); }
+
+    .post-text {
+        font-size: 1.1rem; line-height: 2; color: #e0e0e0;
+        text-align: right; margin-bottom: 40px;
+        text-shadow: 0 2px 5px rgba(0,0,0,0.3); white-space: pre-wrap;
+    }
+
+    /* --- نوار تعامل --- */
+    .interaction-dock {
+        background: rgba(0,0,0,0.3); border-radius: 20px; padding: 25px;
+        border: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; gap: 20px;
+    }
+    .action-row { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+
+    /* استایل دکمه لایک */
+    .like-form button {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border: none; color: #fff; padding: 10px 30px; border-radius: 15px;
+        font-weight: 700; cursor: pointer; box-shadow: 0 5px 15px rgba(127,0,255,0.3);
+        transition: 0.3s; display: flex; align-items: center; gap: 8px;
+    }
+    .like-form button:hover:not(.liked-btn) { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(127,0,255,0.5); }
+
+    /* استایل دکمه وقتی لایک شده (طوسی) */
+    .like-form button.liked-btn {
+        background: #4a4a4a !important;
+        color: #b0b0b0 !important;
+        box-shadow: none !important;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .btn-show-likers {
+        background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.1);
+        color: #ccc; padding: 10px 20px; border-radius: 15px; font-size: 0.9rem;
+        cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 8px;
+    }
+    .btn-show-likers:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+    .likers-list-panel {
+        background: rgba(0, 0, 0, 0.4); border-radius: 15px; padding: 15px;
+        margin-top: 15px; border: 1px solid rgba(255,255,255,0.05);
+        max-height: 200px; overflow-y: auto; display: none; animation: fadeIn 0.3s ease;
+    }
+    .liker-item { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); transition: 0.2s; }
+    .liker-item:hover { background: rgba(255,255,255,0.05); border-radius: 8px; }
+    .liker-item a { color: #eee; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+
+    /* استایل فرم کامنت */
+    .glass-input { width: 100%; background: rgba(255,255,255,0.05) !important; border: 1px solid rgba(255,255,255,0.1) !important; color: #fff !important; padding: 15px !important; border-radius: 15px !important; text-align: right; }
+    .glass-input:focus { border-color: var(--accent) !important; background: rgba(0,0,0,0.3) !important; outline: none; }
+    .btn-send { background: linear-gradient(90deg, var(--accent), var(--primary)); border: none; color: #fff; padding: 10px 30px; border-radius: 50px; font-weight: 700; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+    .btn-send:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4); }
+
+    .comments-wrapper { margin-top: 70px; }
+    .comments-header { font-family: 'Lalezar'; font-size: 2rem; color: #fff; margin-bottom: 30px; text-shadow: 0 0 10px rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px; }
+    .crystal-comment { background: rgba(30, 30, 45, 0.5); border: 1px solid rgba(255,255,255,0.05); border-radius: 20px; padding: 25px; margin-bottom: 25px; position: relative; overflow: hidden; transition: 0.3s; }
+    .crystal-comment::before { content: ''; position: absolute; top: 0; right: 0; width: 4px; height: 100%; background: linear-gradient(to bottom, var(--primary), var(--accent)); }
+    .crystal-comment:hover { transform: translateX(-5px); background: rgba(40,40,60,0.6); }
+    .comment-meta { display: flex; justify-content: space-between; margin-bottom: 15px; font-weight: 700; color: var(--accent); }
+    .comment-body { color: #ccc; line-height: 1.6; }
+    .reply-thread { margin-top: 15px; padding-right: 20px; border-right: 2px solid rgba(255,255,255,0.1); }
+    .reply-bubble { background: rgba(255,255,255,0.05); padding: 12px; border-radius: 12px; margin-top: 10px; font-size: 0.95rem; }
+    .btn-reply-toggle { background: none; border: none; color: rgba(255,255,255,0.5); cursor: pointer; font-size: 0.85rem; margin-top: 10px; transition: 0.3s; }
+    .btn-reply-toggle:hover { color: #fff; }
+    .alert-login { background: rgba(255, 0, 85, 0.1); border: 1px solid rgba(255, 0, 85, 0.3); color: #ff99bb; padding: 15px; border-radius: 15px; text-align: center; }
+</style>
+
+<div class="detail-wrapper">
+
+    <div class="master-post-card">
+
+        <div class="post-banner">
+            <div class="banner-nebula"></div>
+            <div class="banner-wave">
+                <svg viewBox="0 0 1440 100" xmlns="http://www.w3.org/2000/svg"><path fill="#12121e" fill-opacity="1" d="M0,64L48,69.3C96,75,192,85,288,80C384,75,480,53,576,42.7C672,32,768,32,864,42.7C960,53,1056,75,1152,80C1248,85,1344,75,1392,69.3L1440,64L1440,100L1392,100C1344,100,1248,100,1152,100C1056,100,960,100,864,100C768,100,672,100,576,100C480,100,384,100,288,100C192,100,96,100,48,100L0,100Z"></path></svg>
+            </div>
+
+            {% if request.user.id == post.user.id %}
+            <div class="top-actions">
+                <a href="{% url 'home:post_update' post.id %}" class="btn-glass-icon" title="ویرایش">
+                    <i class="fas fa-pen"></i>
+                </a>
+                <a href="{% url 'home:post_delete' post.id %}" class="btn-glass-icon delete" title="حذف">
+                    <i class="fas fa-trash-alt"></i>
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="post-body-content">
+            <div class="author-header">
+                <div class="avatar-orbit">
+                    <div class="orbit-ring outer"></div>
+                    <div class="orbit-ring inner"></div>
+                    <div class="avatar-img">
+                        <i class="fas fa-user-astronaut"></i>
+                    </div>
+                </div>
+
+                <div class="author-meta">
+                    <a href="{% url 'account:user_profile' post.user.id %}" class="author-name">
+                        {{ post.user.username }}
+                    </a>
+                    <span class="post-timestamp">{{ post.updated|timesince }} پیش</span>
+
+                    {% if request.user.is_authenticated and request.user.id != post.user.id %}
+                        <a href="{% url 'account:user_follow' post.user.id %}"
+                           class="btn-follow {% if is_following %}followed{% endif %}">
+
+                            {% if is_following %}
+                                <i class="fas fa-check"></i> <span>دنبال شده</span>
+                            {% else %}
+                                <i class="fas fa-user-plus"></i> <span>دنبال کردن</span>
+                            {% endif %}
+
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="post-text">
+                {{ post.body|linebreaks }}
+            </div>
+
+            <div class="interaction-dock">
+                {% if request.user.is_authenticated %}
+                    <div class="action-row">
+                        <div class="like-form">
+                            <form action="{% url 'home:post_like' post.id %}" method="post" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="{% if can_like %}liked-btn{% endif %}">
+                                    <i class="fas fa-heart"></i>
+                                    <span>{{ post.likes_count }}</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <button type="button" class="btn-show-likers" onclick="toggleLikers()">
+                            <i class="fas fa-users"></i> چه کسانی پسندیدند؟
+                        </button>
+                    </div>
+
+                    <div id="likers-panel" class="likers-list-panel">
+                        {% if post.pvotes.all %}
+                            {% for vote in post.pvotes.all %}
+                                <div class="liker-item">
+                                    <a href="{% url 'account:user_profile' vote.user.id %}">
+                                        <i class="fas fa-user-circle" style="color: var(--accent);"></i>
+                                        {{ vote.user.username }}
+                                    </a>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center text-muted" style="padding: 10px;">هنوز کسی نپسندیده است.</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="comment-input-area mt-3">
+                        <form action="" method="post">
+                            {% csrf_token %}
+                            {% for field in form %}
+                                <div class="mb-2">{{ field }}</div>
+                            {% endfor %}
+                            <div class="text-end">
+                                <input type="submit" value="ارسال نظر" class="btn-send">
+                            </div>
+                        </form>
+                    </div>
+                {% else %}
+                    <p class="alert-login">
+                        برای ثبت نظر یا لایک، لطفاً <a href="{% url 'account:user_login' %}" style="color: #fff; text-decoration: underline;">وارد شوید</a>.
+                    </p>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+
+    <div class="comments-wrapper">
+        <h3 class="comments-header"><i class="fas fa-comments"></i> نظرات ({{ comments.count }})</h3>
+        {% for comment in comments %}
+            <div class="crystal-comment" data-aos="fade-up">
+                <div class="comment-meta">
+                    <span><i class="fas fa-user-circle"></i> {{ comment.user }}</span>
+                    <span style="opacity: 0.6; font-weight: 400;">{{ comment.created|timesince }} پیش</span>
+                </div>
+                <p class="comment-body">{{ comment.body }}</p>
+                {% if request.user.is_authenticated %}
+                    <button class="btn-reply-toggle" onclick="toggleReply('reply-box-{{ comment.id }}')">
+                        <i class="fas fa-reply"></i> پاسخ
+                    </button>
+                    <div id="reply-box-{{ comment.id }}" style="display:none; margin-top: 15px; padding: 15px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+                        <form action="{% url 'home:add_reply' post.id comment.id %}" method="post">
+                            {% csrf_token %}
+                            {% for field in reply_form %}
+                                <div class="mb-2">{{ field }}</div>
+                            {% endfor %}
+                            <div class="text-end"><input type="submit" value="ثبت پاسخ" class="btn-send" style="padding: 5px 20px; font-size: 0.8rem;"></div>
+                        </form>
+                    </div>
+                {% endif %}
+                {% with replies=comment.rcomments.all %}
+                    {% if replies %}
+                        <div class="reply-thread">
+                            {% for reply in replies %}
+                                <div class="reply-bubble">
+                                    <span class="reply-author"><i class="fas fa-share fa-flip-vertical"></i> {{ reply.user }}</span>
+                                    {{ reply.body }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            </div>
+        {% empty %}
+            <div class="text-center text-muted py-5" style="opacity: 0.6;">
+                <i class="fas fa-comment-slash fa-3x mb-3"></i>
+                <p>هنوز نظری ثبت نشده است. اولین نفر باشید!</p>
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<script>
+    function toggleLikers() {
+        var panel = document.getElementById("likers-panel");
+        panel.style.display = (panel.style.display === "block") ? "none" : "block";
+    }
+    function toggleReply(id) {
+        var box = document.getElementById(id);
+        box.style.display = (box.style.display === "none") ? "block" : "none";
+    }
+    document.addEventListener("DOMContentLoaded", function() {
+        var inputs = document.querySelectorAll('input[type="text"], textarea');
+        inputs.forEach(function(input) {
+            input.classList.add('glass-input');
+            input.placeholder = "نظرتان را بنویسید...";
+            if(input.tagName === 'TEXTAREA') input.rows = 3;
+        });
+    });
+</script>
+
+{% endblock %}

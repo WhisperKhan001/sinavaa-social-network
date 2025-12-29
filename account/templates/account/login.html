@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    /* --- کانتینر اصلی صفحه لاگین --- */
+    .login-wrapper {
+        min-height: 80vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    /* --- کارت شیشه‌ای لاگین --- */
+    .login-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 30px;
+        padding: 50px 40px;
+        width: 100%;
+        max-width: 450px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(25px);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* افکت نوری چرخان دور کارت */
+    .login-card::before {
+        content: '';
+        position: absolute;
+        top: -50%; left: -50%; width: 200%; height: 200%;
+        background: conic-gradient(transparent, var(--primary), transparent 30%);
+        animation: rotateBorder 4s linear infinite;
+        z-index: -2;
+    }
+
+    /* لایه داخلی برای پوشاندن وسط انیمیشن چرخان */
+    .login-card::after {
+        content: '';
+        position: absolute;
+        inset: 2px;
+        background: rgba(10, 10, 20, 0.95); /* رنگ پس‌زمینه کارت */
+        border-radius: 28px;
+        z-index: -1;
+    }
+
+    @keyframes rotateBorder { 100% { transform: rotate(360deg); } }
+
+    /* --- هدر و آیکون --- */
+    .login-icon {
+        font-size: 3rem;
+        color: #fff;
+        margin-bottom: 20px;
+        filter: drop-shadow(0 0 15px var(--accent));
+        animation: floatIcon 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatIcon {
+        from { transform: translateY(0); }
+        to { transform: translateY(-10px); }
+    }
+
+    .login-title {
+        font-family: 'Lalezar', cursive;
+        font-size: 2.5rem;
+        color: #fff;
+        margin-bottom: 30px;
+        text-shadow: 0 0 20px var(--primary);
+    }
+
+    /* --- استایل فرم‌های جنگو --- */
+    .form-group {
+        margin-bottom: 20px;
+        text-align: right;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.9rem;
+    }
+
+    /* اینپوت‌ها */
+    .form-control {
+        background: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 15px !important;
+        color: #fff !important;
+        padding: 12px 20px !important;
+        transition: 0.3s ease !important;
+    }
+
+    .form-control:focus {
+        background: rgba(255, 255, 255, 0.1) !important;
+        border-color: var(--accent) !important;
+        box-shadow: 0 0 15px rgba(0, 212, 255, 0.2) !important;
+        transform: scale(1.02);
+    }
+
+    /* دکمه ورود */
+    .btn-login {
+        width: 100%;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border: none;
+        color: #fff;
+        padding: 12px;
+        border-radius: 50px;
+        font-family: 'Lalezar', sans-serif;
+        font-size: 1.2rem;
+        margin-top: 20px;
+        position: relative;
+        overflow: hidden;
+        transition: 0.4s;
+        box-shadow: 0 5px 15px rgba(127, 0, 255, 0.3);
+    }
+
+    .btn-login:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(127, 0, 255, 0.6);
+    }
+
+    .btn-login::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%; width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        transition: 0.5s;
+    }
+
+    .btn-login:hover::after { left: 100%; }
+
+    /* لینک‌های کمکی (ثبت نام / فراموشی) */
+    .auth-links {
+        margin-top: 25px;
+        font-size: 0.9rem;
+    }
+
+    .auth-links a {
+        color: var(--accent);
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+    .auth-links a:hover {
+        color: #fff;
+        text-shadow: 0 0 10px var(--accent);
+    }
+
+</style>
+
+<div class="login-wrapper">
+    <div class="login-card" data-tilt data-tilt-max="5" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
+
+        <div class="login-icon">
+            <i class="fas fa-fingerprint"></i>
+        </div>
+
+        <h2 class="login-title">ورود به حساب</h2>
+
+        <form action="" method="post" novalidate>
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    {% if field.label %}
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {% endif %}
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="text-danger mt-1 small">
+                            {% for error in field.errors %}
+                                <i class="fas fa-exclamation-circle"></i> {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn-login">
+                ورود <i class="fas fa-sign-in-alt ms-2"></i>
+            </button>
+        </form>
+
+        <div class="auth-links">
+            حساب کاربری ندارید؟ <a href="{% url 'account:user_register' %}">ثبت نام کنید</a>
+            <a href="{% url 'account:reset_password' %}">& فراموشی رمز عبور </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var inputs = document.querySelectorAll('input');
+        inputs.forEach(function(input) {
+            input.classList.add('form-control');
+            // اگر فیلد پسورد است، پلیس‌هولدر مناسب بگذار
+            if (input.type === "password") {
+                input.placeholder = "••••••••";
+            }
+        });
+    });
+</script>
+
+{% endblock %}

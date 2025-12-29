@@ -1,0 +1,394 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    /* --- تنظیمات کلی کانتینر --- */
+    .welcome-container {
+        text-align: center;
+        margin-top: 40px;
+        margin-bottom: 3rem;
+        position: relative;
+    }
+
+    .welcome-title {
+        font-weight: 900;
+        font-size: 2.8rem;
+        text-transform: uppercase;
+        color: #fff;
+        text-shadow:
+            0 0 5px #fff,
+            0 0 10px #fff,
+            0 0 20px var(--primary),
+            0 0 40px var(--secondary);
+        animation: titlePulse 3s infinite alternate;
+        margin: 0;
+    }
+
+    .heart-beat {
+        display: inline-block;
+        color: #ff0055;
+        filter: drop-shadow(0 0 8px #ff0055);
+        animation: heartBeatAnim 1.2s infinite ease-in-out;
+        vertical-align: middle;
+    }
+
+    @keyframes titlePulse {
+        from { filter: brightness(1); }
+        to { filter: brightness(1.3); text-shadow: 0 0 30px var(--primary); }
+    }
+
+    @keyframes heartBeatAnim {
+        0% { transform: scale(1); }
+        15% { transform: scale(1.25); }
+        30% { transform: scale(1); }
+        45% { transform: scale(1.25); }
+        100% { transform: scale(1); }
+    }
+
+    /* --- نوار جستجو --- */
+    .search-container {
+        background: rgba(15, 15, 25, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 50px;
+        padding: 5px 10px;
+        margin-bottom: 4rem;
+        max-width: 550px;
+        margin-left: auto;
+        margin-right: auto;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        transition: 0.4s;
+    }
+
+    .search-container:focus-within {
+        box-shadow: 0 0 30px rgba(127, 0, 255, 0.25);
+        border-color: var(--primary);
+        background: rgba(15, 15, 25, 0.8);
+    }
+
+    .search-form {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        margin: 0;
+    }
+
+    .search-form label { display: none !important; }
+
+    .search-form input[type="text"] {
+        width: 100%;
+        background: transparent !important;
+        border: none !important;
+        color: #fff !important;
+        font-size: 1rem;
+        outline: none !important;
+        box-shadow: none !important;
+        padding: 10px 15px;
+        font-family: inherit;
+        text-align: right;
+    }
+
+    .search-form input::placeholder { color: rgba(255, 255, 255, 0.4); }
+
+    .search-btn {
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        border: none;
+        color: #fff;
+        padding: 8px 25px;
+        border-radius: 50px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.3s;
+        box-shadow: 0 4px 15px rgba(127, 0, 255, 0.3);
+        white-space: nowrap;
+        margin-right: 5px;
+        font-family: 'Vazirmatn', sans-serif;
+        font-size: 0.9rem;
+    }
+
+    .search-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(127, 0, 255, 0.5);
+    }
+
+    /* --- گرید پست‌ها --- */
+    .posts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 30px;
+        padding-bottom: 50px;
+    }
+
+    @media (max-width: 768px) {
+        .posts-grid { grid-template-columns: 1fr; }
+    }
+
+    .card-link-wrapper { text-decoration: none; display: block; }
+
+    /* --- طراحی خاص کارت پست (Holographic Card) --- */
+    .special-post-card {
+        position: relative;
+        background: rgba(20, 20, 30, 0.6);
+        border-radius: 24px;
+        padding: 4px; /* فضای برای بوردر گرادینت */
+        overflow: hidden;
+        transition: transform 0.4s ease;
+        height: 100%;
+    }
+
+    /* بوردر متحرک رنگی */
+    .special-post-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 24px;
+        background: linear-gradient(135deg, var(--primary), transparent, var(--accent), transparent, var(--secondary));
+        background-size: 300% 300%;
+        animation: borderShift 6s ease infinite;
+        opacity: 0.4;
+        transition: opacity 0.4s;
+    }
+
+    .special-post-card:hover::before { opacity: 1; }
+
+    @keyframes borderShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .card-inner-content {
+        background: rgba(12, 12, 20, 0.95); /* پس‌زمینه داخلی تیره */
+        border-radius: 22px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        z-index: 1;
+        padding: 25px;
+        transition: background 0.4s;
+    }
+
+    .special-post-card:hover .card-inner-content {
+        background: rgba(12, 12, 20, 0.85); /* کمی شفاف‌تر هنگام هاور */
+    }
+
+    .special-post-card:hover {
+        transform: translateY(-10px) scale(1.01);
+        box-shadow: 0 20px 50px -10px rgba(127, 0, 255, 0.3);
+    }
+
+    /* هدر کارت */
+    .post-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .avatar-ring {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        padding: 2px;
+        background: linear-gradient(45deg, var(--accent), var(--primary));
+        margin-left: 12px;
+        position: relative;
+    }
+
+    .user-avatar {
+        width: 100%;
+        height: 100%;
+        background: #151520;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.2rem;
+    }
+
+    .post-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .post-author {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        color: #fff;
+        font-size: 1.05rem;
+    }
+
+    .post-date {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* متن پست */
+    .post-body {
+        color: #e0e0e0;
+        font-size: 1.05rem;
+        line-height: 1.7;
+        flex-grow: 1;
+        text-align: right;
+        margin-bottom: 25px;
+        font-weight: 300;
+        text-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    /* فوتر کارت */
+    .post-footer {
+        background: rgba(255, 255, 255, 0.03);
+        margin: -25px -25px -25px -25px; /* چسبیدن به لبه‌ها */
+        padding: 15px 25px;
+        margin-top: auto;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: background 0.3s;
+    }
+
+    .special-post-card:hover .post-footer {
+        background: rgba(127, 0, 255, 0.1);
+    }
+
+    .stats {
+        display: flex;
+        gap: 15px;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .stats div {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .special-post-card:hover .stats .like-icon { color: #ff0055; filter: drop-shadow(0 0 5px #ff0055); }
+    .special-post-card:hover .stats .comment-icon { color: var(--accent); filter: drop-shadow(0 0 5px var(--accent)); }
+
+    .action-btn {
+        font-size: 0.85rem;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 5px 15px;
+        border-radius: 20px;
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .action-btn:hover {
+        background: var(--accent);
+        box-shadow: 0 0 10px var(--accent);
+    }
+
+    /* --- فوتر صفحه --- */
+    .powered-container {
+        text-align: center;
+        padding: 40px 0 20px;
+        margin-top: 40px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .powered-text {
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.4);
+    }
+
+    .whisper-brand {
+        background: linear-gradient(90deg, var(--accent), var(--primary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+        font-size: 1rem;
+        animation: glowPulse 3s infinite alternate;
+    }
+
+    @keyframes glowPulse { from { filter: drop-shadow(0 0 0px var(--primary)); } to { filter: drop-shadow(0 0 8px var(--accent)); } }
+</style>
+
+<div class="welcome-container" data-aos="zoom-in" data-aos-duration="1000">
+    <h1 class="welcome-title">
+        پست ها<span class="heart-beat">🎶</span>
+    </h1>
+</div>
+
+<div class="search-container" data-aos="fade-up" data-aos-delay="200">
+    <form action="" method="get" class="search-form">
+        {% for field in form %}
+            {{ field }}
+        {% endfor %}
+        <button type="submit" class="search-btn">جستجو</button>
+    </form>
+</div>
+
+<div class="posts-grid">
+    {% for post in posts %}
+    <a href="{{ post.get_absolute_url }}" class="card-link-wrapper" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}50">
+        <div class="special-post-card">
+            <div class="card-inner-content">
+
+                <div class="post-header">
+                    <div class="avatar-ring">
+                        <div class="user-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    </div>
+                    <div class="post-info">
+                        <span class="post-author">{{ post.user.username|default:"کاربر سینوا" }}</span>
+                        <span class="post-date">{{ post.created|timesince }} پیش</span>
+                    </div>
+                </div>
+
+                <div class="post-body">
+                    {{ post.body|truncatewords:25 }}
+                </div>
+
+                <div class="post-footer">
+                    <div class="stats">
+                        <div><i class="fas fa-heart like-icon"></i> {{ post.likes_count|default:"0" }}</div>
+                        <div><i class="fas fa-comment comment-icon"></i> 0</div>
+                    </div>
+                    <div class="action-btn">
+                        مشاهده <i class="fas fa-chevron-left" style="font-size: 0.7em;"></i>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </a>
+    {% empty %}
+        <div class="col-12 text-center text-muted py-5" data-aos="fade-in">
+            <i class="fas fa-box-open fa-3x mb-3" style="opacity: 0.5;"></i>
+            <h4>هنوز پستی منتشر نشده است.</h4>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="powered-container">
+    <div class="powered-text">
+        Powered By <span class="whisper-brand">Whisper</span>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var searchInput = document.querySelector('.search-form input[type="text"]');
+        if (searchInput) {
+            searchInput.placeholder = "جستجو کنید...";
+        }
+    });
+</script>
+
+{% endblock %}
