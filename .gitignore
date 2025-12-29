@@ -1,8 +1,11 @@
-__pycache__/
-*.py[cod]
-*$py.class
+cat <<EOF > .gitignore
+*.pyc
+*__pycache__*
 db.sqlite3
+.venv/
 .env
-.vscode/
-static/
+media/
 staticfiles/
+.vscode/
+.idea/
+EOF
