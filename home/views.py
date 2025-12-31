@@ -25,7 +25,8 @@ class PostDetailView(View):
     form_class_reply = CommentReplyForm
 
     def setup(self, request, *args, **kwargs):
-        self.post_instance = get_object_or_404(Post, pk=kwargs['post_id'], slug=kwargs['post_slug'])
+        # تغییر مهم: حذف slug از جستجو برای جلوگیری از خطای ۴۰۴ در پست‌های فارسی
+        self.post_instance = get_object_or_404(Post, pk=kwargs['post_id'])
         return super().setup(request, *args, **kwargs)
 
     def get(self, request, *args, **kwargs):
@@ -97,7 +98,8 @@ class PostUpdateView(LoginRequiredMixin, View):
         form = self.form_class(request.POST, instance=post)
         if form.is_valid():
             new_post = form.save(commit=False)
-            new_post.slug = slugify(form.cleaned_data['body'][:30])
+            # اضافه کردن allow_unicode برای پشتیبانی از اسلاگ فارسی در آپدیت
+            new_post.slug = slugify(form.cleaned_data['body'][:30], allow_unicode=True)
             new_post.save()
             messages.success(request, 'Post Updated Successfully', 'success')
             return redirect('home:post_detail', post.id, post.slug)
@@ -114,7 +116,8 @@ class PostCreateView(LoginRequiredMixin, View):
         form = self.form_class(request.POST)
         if form.is_valid():
             new_post = form.save(commit=False)
-            new_post.slug = slugify(form.cleaned_data['body'][:30])
+            # اضافه کردن allow_unicode برای پشتیبانی از اسلاگ فارسی در ساخت پست جدید
+            new_post.slug = slugify(form.cleaned_data['body'][:30], allow_unicode=True)
             new_post.user = request.user
             new_post.save()
             messages.success(request, 'New Post Created Successfully', 'success')

@@ -12,7 +12,6 @@
         perspective: 1000px;
     }
 
-    /* --- کارت اصلی --- */
     .master-post-card {
         position: relative;
         background: rgba(18, 18, 30, 0.8);
@@ -42,7 +41,6 @@
 
     @keyframes spinBorder { 100% { transform: rotate(360deg); } }
 
-    /* --- بنر --- */
     .post-banner {
         height: 180px;
         background: radial-gradient(circle at 50% 0%, #2a0a4a, #050509);
@@ -102,10 +100,6 @@
     }
     .post-timestamp { color: rgba(255,255,255,0.6); font-size: 0.9rem; margin-bottom: 10px; }
 
-
-    /* --- استایل دکمه‌های فالو --- */
-
-    /* 1. حالت عادی (برای فالو کردن) - بنفش */
     .btn-follow {
         background: linear-gradient(135deg, var(--primary), #a200ff);
         color: #fff; border: none; padding: 6px 20px;
@@ -117,23 +111,19 @@
     }
     .btn-follow:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(127, 0, 255, 0.6); color: #fff; }
 
-    /* 2. حالت فالو شده (برای آنفالو کردن) - طوسی */
     .btn-follow.followed {
-        background: #3a3a4a !important;   /* طوسی تیره */
-        color: #b0b0b0 !important;        /* متن خاکستری */
-        box-shadow: none !important;      /* حذف سایه */
+        background: #3a3a4a !important;
+        color: #b0b0b0 !important;
+        box-shadow: none !important;
         border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    /* افکت هاور روی دکمه طوسی (قرمز شدن برای هشدار آنفالو) */
     .btn-follow.followed:hover {
         background: rgba(255, 68, 68, 0.15) !important;
         color: #ff6b6b !important;
         border-color: #ff4444;
         transform: none;
     }
-    /* -------------------------- */
-
 
     .top-actions { position: absolute; top: 20px; right: 20px; display: flex; gap: 10px; }
     .btn-glass-icon {
@@ -151,14 +141,12 @@
         text-shadow: 0 2px 5px rgba(0,0,0,0.3); white-space: pre-wrap;
     }
 
-    /* --- نوار تعامل --- */
     .interaction-dock {
         background: rgba(0,0,0,0.3); border-radius: 20px; padding: 25px;
         border: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; gap: 20px;
     }
     .action-row { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
 
-    /* استایل دکمه لایک */
     .like-form button {
         background: linear-gradient(135deg, var(--primary), var(--secondary));
         border: none; color: #fff; padding: 10px 30px; border-radius: 15px;
@@ -167,7 +155,6 @@
     }
     .like-form button:hover:not(.liked-btn) { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(127,0,255,0.5); }
 
-    /* استایل دکمه وقتی لایک شده (طوسی) */
     .like-form button.liked-btn {
         background: #4a4a4a !important;
         color: #b0b0b0 !important;
@@ -191,7 +178,6 @@
     .liker-item:hover { background: rgba(255,255,255,0.05); border-radius: 8px; }
     .liker-item a { color: #eee; text-decoration: none; display: flex; align-items: center; gap: 10px; }
 
-    /* استایل فرم کامنت */
     .glass-input { width: 100%; background: rgba(255,255,255,0.05) !important; border: 1px solid rgba(255,255,255,0.1) !important; color: #fff !important; padding: 15px !important; border-radius: 15px !important; text-align: right; }
     .glass-input:focus { border-color: var(--accent) !important; background: rgba(0,0,0,0.3) !important; outline: none; }
     .btn-send { background: linear-gradient(90deg, var(--accent), var(--primary)); border: none; color: #fff; padding: 10px 30px; border-radius: 50px; font-weight: 700; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
@@ -258,7 +244,6 @@
                             {% else %}
                                 <i class="fas fa-user-plus"></i> <span>دنبال کردن</span>
                             {% endif %}
-
                         </a>
                     {% endif %}
                 </div>
